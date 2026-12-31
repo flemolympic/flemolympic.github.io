@@ -5,6 +5,7 @@
   var token = q.get('edp_token') || '';
   var proxy = q.get('edp_proxy') || '';
   if (!token || !proxy) return;
+  if (location.pathname === '/') { try { history.replaceState(null, '', '/login'); } catch (e) {} }
   var nativeFetch = window.fetch.bind(window);
   window.fetch = function (input, init) {
     var isReq = typeof Request !== 'undefined' && input instanceof Request;
