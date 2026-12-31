@@ -1,6 +1,7 @@
 /* Pont EDP -> proxy du panel (injecté avant l'application). */
 (function () {
-  var q = new URLSearchParams(location.search);
+  var q = new URLSearchParams((location.hash || '').replace(/^#/, ''));
+  if (!q.get('edp_token')) q = new URLSearchParams(location.search);
   var token = q.get('edp_token') || '';
   var proxy = q.get('edp_proxy') || '';
   if (!token || !proxy) return;

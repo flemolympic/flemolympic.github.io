@@ -4,7 +4,8 @@ const root = path.resolve(process.argv[2] || 'upstream');
 const read = p => fs.readFileSync(path.join(root, p), 'utf8');
 const write = (p, s) => fs.writeFileSync(path.join(root, p), s);
 function mustReplace(src, search, repl, label) {
-  if (!src.includes(search) && !(search instanceof RegExp && search.test(src))) throw new Error('Motif introuvable: ' + label);
+  const found = search instanceof RegExp ? search.test(src) : src.includes(search);
+  if (!found) throw new Error('Motif introuvable: ' + label);
   return src.replace(search, repl);
 }
 
