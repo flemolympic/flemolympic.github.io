@@ -1,0 +1,54 @@
+name: Build and deploy EDP
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Récupérer Ecole-Directe-Plus v0.5.1
+        run: |
+          curl -fsSL https://github.com/Magic-Fish-Labs/Ecole-Directe-Plus/archive/refs/tags/v0.5.1.tar.gz -o /tmp/edp.tar.gz
+          mkdir -p upstream
+          tar -xzf /tmp/edp.tar.gz -C upstream --strip-components=1
+      - name: Adapter au proxy du panel
+        run: node patch.mjs upstream
+      - name: Installer les dépendances
+        working-directory: upstream
+        run: npm ci --no-audit --no-fund --loglevel=error
+      - name: Construire
+        working-directory: upstream
+        run: npx vite build
+      - name: Préparer GitHub Pages
+        working-directory: upstream
+        run: |
+          cp dist/index.html dist/404.html
+          touch dist/.nojekyll
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: upstream/dist
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Déployer
+        id: deployment
+        uses: actions/deploy-pages@v4
